@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import wedding from '../config/wedding.json' with { type: 'json' };
 import { toCsv } from '../server/csv.js';
 import { createPages } from '../server/pages.js';
 import { normalizePhone } from '../server/rsvp-validation.js';
@@ -20,7 +20,6 @@ test('CSV cells are quoted and cannot run as formulas', () => {
 });
 
 test('photos appear once they are listed, and text is escaped', () => {
-  const wedding = JSON.parse(readFileSync(new URL('../config/wedding.json', import.meta.url), 'utf8'));
   const html = createPages({
     ...wedding,
     bride: { name: 'Ann <3', photo: 'bride.jpg' },
@@ -33,7 +32,6 @@ test('photos appear once they are listed, and text is escaped', () => {
 });
 
 test('map links use coordinates when given and the venue name otherwise', () => {
-  const wedding = JSON.parse(readFileSync(new URL('../config/wedding.json', import.meta.url), 'utf8'));
   const html = createPages({
     ...wedding,
     ceremony: { time: '11:00', venue: 'Chapel', address: 'Mazabuka', coordinates: '-15.8,27.7' },
@@ -42,4 +40,11 @@ test('map links use coordinates when given and the venue name otherwise', () => 
 
   assert.ok(html.includes('query=-15.8%2C27.7"'));
   assert.ok(html.includes('query=Hall%2C%20Mazabuka"'));
+});
+
+test('the invitation is filled in and has absolute preview links', () => {
+  const html = createPages(wedding).invitation('https://example.com');
+  assert.ok(html.includes(`<span>${wedding.bride.name}</span>`));
+  assert.ok(html.includes('og:image" content="https://example.com/images/share.png"'));
+  assert.doesNotMatch(html, /\{\{/);
 });

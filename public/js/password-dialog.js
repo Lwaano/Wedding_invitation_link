@@ -3,6 +3,7 @@ import { request } from './api.js';
 /** Opens the change-password form and calls onChanged once the new password is saved. */
 export function setUpPasswordDialog({ dialog, openButton, onChanged }) {
   const form = dialog.querySelector('form');
+  const saveButton = form.querySelector('[type="submit"]');
   const errorMessage = dialog.querySelector('.form-error');
 
   openButton.addEventListener('click', () => dialog.showModal());
@@ -22,12 +23,15 @@ export function setUpPasswordDialog({ dialog, openButton, onChanged }) {
     }
 
     errorMessage.textContent = '';
+    saveButton.disabled = true;
     try {
       await request('PUT', '/api/session/password', { currentPassword, newPassword });
       dialog.close();
       onChanged();
     } catch (error) {
       errorMessage.textContent = error.message;
+    } finally {
+      saveButton.disabled = false;
     }
   });
 }

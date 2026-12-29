@@ -1,3 +1,6 @@
+import { randomInt, randomUUID } from 'node:crypto';
+import { createDocument } from './document.js';
+
 export const GuestStatus = Object.freeze({
   PENDING: 'pending',
   APPROVED: 'approved',
@@ -5,76 +8,80 @@ export const GuestStatus = Object.freeze({
   REGRETS: 'regrets', // the guest cannot attend
 });
 
-const REFERENCE_OFFSET = 100;
-const AUTO_APPROVE = 'autoApprove';
+// Leaves out characters that are easy to confuse, such as 0 and O.
+const REFERENCE_CHARACTERS = 'ACDEFHJKMNPRTUVWXY34679';
+const REFERENCE_LENGTH = 4;
 
-/** All reading and writing of guests and guest-list settings. */
-export function createGuestStore(database) {
-  const statements = {
-    all: database.prepare('SELECT * FROM guests ORDER BY id DESC'),
-    find: database.prepare('SELECT * FROM guests WHERE id = ?'),
-    findReply: database.prepare('SELECT id FROM guests WHERE phone = ? AND full_name = ?'),
-    insert: database.prepare(
-      `INSERT INTO guests (title, full_name, phone, side, status, created_at)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-    ),
-    update: database.prepare('UPDATE guests SET status = ?, notified = ? WHERE id = ?'),
-    remove: database.prepare('DELETE FROM guests WHERE id = ?'),
-    getSetting: database.prepare('SELECT value FROM settings WHERE key = ?'),
-    setSetting: database.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)'),
-  };
-
-  const isAutoApproveOn = () => statements.getSetting.get(AUTO_APPROVE)?.value === 'true';
-
-  function find(id) {
-    const row = statements.find.get(id);
-    return row && toGuest(row);
-  }
-
-  function initialStatus(attending) {
-    if (!attending) return GuestStatus.REGRETS;
-    return isAutoApproveOn() ? GuestStatus.APPROVED : GuestStatus.PENDING;
-  }
+/** All reading and writing of the guest list. */
+export function createGuestStore(store) {
+  const guestList = createDocument(store, 'guest-list', { autoApprove: false, guests: [] });
 
   return {
-    find,
-    isAutoApproveOn,
+    /** Newest replies first. */
+    async read() {
+      const { autoApprove, guests } = await guestList.read();
+      return { autoApprove, guests: guests.toReversed() };
+    },
 
-    list: () => statements.all.all().map(toGuest),
-
-    hasReplied: ({ phone, fullName }) => Boolean(statements.findReply.get(phone, fullName)),
-
+    /** Returns the new guest, or null when this person has already replied. */
     add({ title, fullName, phone, side, attending }) {
-      const { lastInsertRowid } = statements.insert.run(
-        title, fullName, phone, side, initialStatus(attending), new Date().toISOString(),
-      );
-      return find(lastInsertRowid);
+      return guestList.update((list) => {
+        if (list.guests.some((guest) => isSamePerson(guest, { phone, fullName }))) return null;
+
+        const guest = {
+          id: randomUUID(),
+          reference: createReference(list.guests),
+          title,
+          fullName,
+          phone,
+          side,
+          status: initialStatus(attending, list.autoApprove),
+          notified: false,
+          createdAt: new Date().toISOString(),
+        };
+        list.guests.push(guest);
+        return guest;
+      });
     },
 
+    /** Returns the updated guest, or undefined when there is no such guest. */
     update(id, changes) {
-      const guest = find(id);
-      if (!guest) return undefined;
-      const { status, notified } = { ...guest, ...changes };
-      statements.update.run(status, Number(notified), id);
-      return find(id);
+      return guestList.update((list) => {
+        const guest = list.guests.find((candidate) => candidate.id === id);
+        return guest && Object.assign(guest, changes);
+      });
     },
 
-    remove: (id) => statements.remove.run(id).changes > 0,
+    /** Returns whether a guest was removed. */
+    remove(id) {
+      return guestList.update((list) => {
+        const index = list.guests.findIndex((guest) => guest.id === id);
+        if (index === -1) return false;
+        list.guests.splice(index, 1);
+        return true;
+      });
+    },
 
-    setAutoApprove: (enabled) => statements.setSetting.run(AUTO_APPROVE, String(enabled)),
+    setAutoApprove(enabled) {
+      return guestList.update((list) => { list.autoApprove = enabled; });
+    },
   };
 }
 
-function toGuest(row) {
-  return {
-    id: row.id,
-    reference: `W${REFERENCE_OFFSET + row.id}`,
-    title: row.title,
-    fullName: row.full_name,
-    phone: row.phone,
-    side: row.side,
-    status: row.status,
-    notified: Boolean(row.notified),
-    createdAt: row.created_at,
-  };
+function initialStatus(attending, autoApprove) {
+  if (!attending) return GuestStatus.REGRETS;
+  return autoApprove ? GuestStatus.APPROVED : GuestStatus.PENDING;
+}
+
+function isSamePerson(guest, { phone, fullName }) {
+  return guest.phone === phone && guest.fullName.toLowerCase() === fullName.toLowerCase();
+}
+
+function createReference(guests) {
+  const randomCharacter = () => REFERENCE_CHARACTERS[randomInt(REFERENCE_CHARACTERS.length)];
+  let reference;
+  do {
+    reference = Array.from({ length: REFERENCE_LENGTH }, randomCharacter).join('');
+  } while (guests.some((guest) => guest.reference === reference));
+  return reference;
 }

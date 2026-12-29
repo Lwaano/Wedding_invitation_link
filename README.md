@@ -9,7 +9,7 @@ An invitation website guests open from a link, with online replies and a private
 
 ## Run it
 
-Requires Node.js 22.13 or newer.
+Requires Node.js 24.2 or newer.
 
 1. `npm install`
 2. Copy `.env.example` to `.env` and set `DASHBOARD_PASSWORD`.
@@ -32,7 +32,7 @@ Edit `config/wedding.json`, then restart. Names, dates, venues, programme, notes
 
 `DASHBOARD_PASSWORD` is the first password. **Change password** in the dashboard replaces it and signs out every other device.
 
-Forgotten it? Run `npm run reset-password`, then sign in with `DASHBOARD_PASSWORD` again.
+Forgotten it? Set `DASHBOARD_PASSWORD` to something new (in `.env` on your computer, or under environment variables on Netlify), then restart or redeploy. The new value works straight away.
 
 ## How a reply works
 
@@ -42,24 +42,30 @@ Forgotten it? Run `npm run reset-password`, then sign in with `DASHBOARD_PASSWOR
 
 ## Put it online
 
-Use a host that runs Node.js **and offers a persistent disk**. Without one, replies are lost on each restart.
+The site is made for Netlify's free plan.
 
-**Render:** `render.yaml` sets up everything below. Open https://render.com/deploy?repo=https://github.com/Lwaano/Wedding_invitation_link, sign in, choose a strong dashboard password and confirm. Later pushes to `main` go live automatically.
+1. Sign in at https://app.netlify.com with GitHub and import this repository. `netlify.toml` fills in the build settings.
+2. Add the environment variable `DASHBOARD_PASSWORD` with a strong password **before** the first deploy.
+3. Deploy, then make sure the project's visibility is **public**, so guests can open it.
 
-**Any other host:**
+Good to know:
 
-- Build command: `npm install`. Start command: `npm start`.
-- Set `NODE_ENV=production`, `DASHBOARD_PASSWORD`, and `DATA_DIR` (the disk's folder).
-- The site must be served over https, or signing in to the dashboard will not work in production mode.
-- Back up `wedding.db` in `DATA_DIR`, and download the CSV from time to time.
+- The free plan has 300 credits a month and each production deploy uses 15. If they run out, the site is paused until the next month, so collect your edits and push them together.
+- Every push to `main` is a production deploy.
+- After renaming the site on Netlify, redeploy once so link previews use the new address.
+- Download the CSV from the dashboard from time to time as a backup.
 
 ## Structure
 
 ```
 config/wedding.json   The wedding's details
-server/               Express app: pages, replies, guests, sign-in, storage
 views/                HTML templates
 public/               CSS, browser JavaScript, images, photos
+scripts/build.js      Turns the above into the finished pages in dist/
+server/               The API: replies, guests, sign-in, storage
+netlify/functions/    Runs the API on Netlify
 test/                 Automated tests
-data/                 The guest database (created on first start, never committed)
+data/                 Replies saved while running on your computer (never committed)
 ```
+
+Replies are stored in Netlify Blobs. On your computer, the same code uses Netlify's local version of it.

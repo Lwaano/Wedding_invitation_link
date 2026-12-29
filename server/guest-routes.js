@@ -8,34 +8,35 @@ const CSV_COLUMNS = ['reference', 'title', 'fullName', 'phone', 'side', 'status'
 export function createGuestRoutes(guests) {
   const router = Router();
 
-  router.get('/guests', (req, res) => {
-    res.json({ guests: guests.list(), autoApprove: guests.isAutoApproveOn() });
+  router.get('/guests', async (req, res) => {
+    res.json(await guests.read());
   });
 
-  router.get('/guests.csv', (req, res) => {
-    res.attachment('guest-list.csv').send(toCsv(CSV_COLUMNS, guests.list()));
+  router.get('/guests.csv', async (req, res) => {
+    const { guests: rows } = await guests.read();
+    res.attachment('guest-list.csv').send(toCsv(CSV_COLUMNS, rows));
   });
 
-  router.patch('/guests/:id', (req, res) => {
+  router.patch('/guests/:id', async (req, res) => {
     const changes = readGuestChanges(req.body);
     if (!changes) return res.status(422).json({ error: 'Invalid change.' });
 
-    const guest = guests.update(Number(req.params.id), changes);
+    const guest = await guests.update(req.params.id, changes);
     if (!guest) return res.status(404).json({ error: 'Guest not found.' });
     res.json(guest);
   });
 
-  router.delete('/guests/:id', (req, res) => {
-    if (!guests.remove(Number(req.params.id))) {
+  router.delete('/guests/:id', async (req, res) => {
+    if (!await guests.remove(req.params.id)) {
       return res.status(404).json({ error: 'Guest not found.' });
     }
-    res.sendStatus(204);
+    res.json({ ok: true });
   });
 
-  router.put('/settings/auto-approve', (req, res) => {
+  router.put('/settings/auto-approve', async (req, res) => {
     const enabled = req.body?.enabled;
     if (typeof enabled !== 'boolean') return res.status(422).json({ error: 'Invalid setting.' });
-    guests.setAutoApprove(enabled);
+    await guests.setAutoApprove(enabled);
     res.json({ autoApprove: enabled });
   });
 

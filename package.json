@@ -5,16 +5,18 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.13 <27"
+    "node": ">=24.2"
   },
   "scripts": {
+    "build": "node scripts/build.js",
     "start": "node --env-file-if-exists=.env server/index.js",
-    "dev": "node --env-file-if-exists=.env --watch-path=server --watch-path=views --watch-path=config server/index.js",
-    "reset-password": "node --env-file-if-exists=.env server/reset-password.js",
-    "test": "node --test"
+    "dev": "node --env-file-if-exists=.env --watch-path=server --watch-path=views --watch-path=config --watch-path=public server/index.js",
+    "test": "node --test \"test/*.test.js\""
   },
   "dependencies": {
+    "@netlify/aws-lambda-compat": "^3.0.1",
+    "@netlify/blobs": "^11.1.15",
     "express": "^5.3.0",
-    "express-rate-limit": "^8.7.6"
+    "serverless-http": "^4.0.0"
   }
 }

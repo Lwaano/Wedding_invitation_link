@@ -3,7 +3,7 @@ import { countByStatus, createGuestRow, filterGuests } from './guest-list.js';
 import { invitationMessage, whatsAppLink } from './messages.js';
 import { setUpPasswordDialog } from './password-dialog.js';
 
-const REFRESH_INTERVAL = 30_000;
+const REFRESH_INTERVAL = 60_000;
 const TOAST_DURATION = 3_000;
 const UNAUTHORIZED = 401;
 
@@ -121,7 +121,7 @@ setUpPasswordDialog({
 guestList.addEventListener('click', (event) => {
   const action = event.target.closest('[data-action]')?.dataset.action;
   if (!action) return;
-  const id = Number(event.target.closest('.guest').dataset.id);
+  const { id } = event.target.closest('.guest').dataset;
   attempt(() => guestActions[action](guests.find((guest) => guest.id === id)));
 });
 

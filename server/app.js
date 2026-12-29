@@ -1,54 +1,29 @@
-import path from 'node:path';
 import express from 'express';
 import { createAuth } from './auth.js';
-import { createCalendarFile } from './calendar.js';
-import { createGuestStore } from './guest-store.js';
 import { createGuestRoutes } from './guest-routes.js';
-import { createPages } from './pages.js';
+import { createGuestStore } from './guest-store.js';
 import { createRsvpRoutes } from './rsvp-routes.js';
 
-const PUBLIC_DIR = path.join(import.meta.dirname, '..', 'public');
+/** The API behind the reply form and the dashboard. The pages themselves are static files. */
+export function createApp({ store, wedding, dashboardPassword, secureCookie }) {
+  if (!dashboardPassword) throw new Error('DASHBOARD_PASSWORD is not set.');
 
-export function createApp({ database, wedding, dashboardPassword, isProduction = false }) {
   const app = express();
-  const auth = createAuth({ database, dashboardPassword, secureCookie: isProduction });
-  const guests = createGuestStore(database);
-  const pages = createPages(wedding);
+  const auth = createAuth({ store, dashboardPassword, secureCookie });
+  const guests = createGuestStore(store);
 
   app.disable('x-powered-by');
-  // Hosting platforms put one proxy in front of the app; trust it for the client's address.
-  if (isProduction) app.set('trust proxy', 1);
-
-  app.use(setSecurityHeaders);
-  app.use(express.static(PUBLIC_DIR));
-  app.use(express.json({ limit: '10kb' }));
-
-  app.get('/', (req, res) => {
-    res.send(pages.invitation(`${req.protocol}://${req.get('host')}`));
-  });
-  app.get('/dashboard', (req, res) => {
-    res.set('X-Robots-Tag', 'noindex').send(pages.dashboard());
-  });
-  app.get('/calendar.ics', (req, res) => {
-    res.type('text/calendar').send(createCalendarFile(wedding));
-  });
-
+  app.use('/api', disableCaching, express.json({ limit: '10kb' }));
   app.use('/api/rsvps', createRsvpRoutes({ guests, wedding }));
   app.use('/api/session', auth.routes);
   app.use('/api', auth.requireHost, createGuestRoutes(guests));
-
-  app.use((req, res) => res.status(404).json({ error: 'Not found.' }));
-  app.use(handleError);
+  app.use('/api', handleError);
 
   return app;
 }
 
-function setSecurityHeaders(req, res, next) {
-  res.set({
-    'X-Content-Type-Options': 'nosniff',
-    'X-Frame-Options': 'DENY',
-    'Referrer-Policy': 'strict-origin-when-cross-origin',
-  });
+function disableCaching(req, res, next) {
+  res.set('Cache-Control', 'no-store');
   next();
 }
 

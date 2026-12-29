@@ -19,7 +19,6 @@ export async function request(method, url, body) {
     throw new ApiError(0, { error: 'No connection. Check your internet and try again.' });
   }
 
-  if (response.status === 204) return null;
   const data = await response.json().catch(() => ({ error: 'Something went wrong. Please try again.' }));
   if (!response.ok) throw new ApiError(response.status, data);
   return data;

@@ -1,55 +1,52 @@
-import { randomBytes } from 'node:crypto';
 import { Router } from 'express';
-import { rateLimit } from 'express-rate-limit';
-import { createPasswordStore } from './password-store.js';
+import { createAccessStore, SESSION_LENGTH } from './access-store.js';
 
 const COOKIE_NAME = 'host_session';
-const SESSION_LENGTH = 7 * 24 * 60 * 60 * 1000;
-const FIFTEEN_MINUTES = 15 * 60 * 1000;
-const MAX_FAILED_ATTEMPTS = 10;
 const MIN_PASSWORD_LENGTH = 8;
 const MAX_PASSWORD_LENGTH = 200;
 
 /** One shared password for the hosts, exchanged for a session cookie. */
-export function createAuth({ database, dashboardPassword, secureCookie }) {
-  const passwords = createPasswordStore(database, dashboardPassword);
-  const insertSession = database.prepare('INSERT INTO sessions (token, expires_at) VALUES (?, ?)');
-  const findSession = database.prepare('SELECT 1 FROM sessions WHERE token = ? AND expires_at > ?');
-  const removeSession = database.prepare('DELETE FROM sessions WHERE token = ? OR expires_at <= ?');
-
-  const removeOtherSessions = database.prepare('DELETE FROM sessions WHERE token <> ?');
-
+export function createAuth({ store, dashboardPassword, secureCookie }) {
+  const access = createAccessStore(store, dashboardPassword);
   const cookieOptions = { httpOnly: true, sameSite: 'strict', secure: secureCookie, path: '/' };
-
-  const limitAttempts = rateLimit({
-    windowMs: FIFTEEN_MINUTES,
-    limit: MAX_FAILED_ATTEMPTS,
-    skipSuccessfulRequests: true,
-    message: { error: 'Too many attempts. Please try again in 15 minutes.' },
-  });
-
   const routes = Router();
 
-  routes.post('/', limitAttempts, (req, res) => {
-    if (!passwords.matches(req.body?.password)) {
+  async function requireHost(req, res, next) {
+    const token = readToken(req);
+    if (token && await access.hasSession(token)) return next();
+    res.status(401).json({ error: 'Please sign in.' });
+  }
+
+  async function limitAttempts(req, res, next) {
+    if (!await access.isLockedOut(clientAddress(req))) return next();
+    res.status(429).json({ error: 'Too many attempts. Please try again in 15 minutes.' });
+  }
+
+  async function isPasswordRight(req, password) {
+    if (await access.isPasswordRight(password)) return true;
+    await access.recordFailedLogin(clientAddress(req));
+    return false;
+  }
+
+  routes.post('/', limitAttempts, async (req, res) => {
+    if (!await isPasswordRight(req, req.body?.password)) {
       return res.status(401).json({ error: 'That password is not right.' });
     }
-    const token = randomBytes(32).toString('hex');
-    insertSession.run(token, Date.now() + SESSION_LENGTH);
+    const token = await access.startSession();
     res.cookie(COOKIE_NAME, token, { ...cookieOptions, maxAge: SESSION_LENGTH });
-    res.sendStatus(204);
+    res.json({ ok: true });
   });
 
-  routes.delete('/', (req, res) => {
-    removeSession.run(readToken(req), Date.now());
+  routes.delete('/', async (req, res) => {
+    await access.endSession(readToken(req));
     res.clearCookie(COOKIE_NAME, cookieOptions);
-    res.sendStatus(204);
+    res.json({ ok: true });
   });
 
-  routes.put('/password', requireHost, limitAttempts, (req, res) => {
+  routes.put('/password', requireHost, limitAttempts, async (req, res) => {
     const { currentPassword, newPassword } = req.body ?? {};
     // Not 401: the session is still valid, only the typed password is wrong.
-    if (!passwords.matches(currentPassword)) {
+    if (!await isPasswordRight(req, currentPassword)) {
       return res.status(422).json({ error: 'Your current password is not right.' });
     }
     if (!isAcceptablePassword(newPassword)) {
@@ -57,17 +54,17 @@ export function createAuth({ database, dashboardPassword, secureCookie }) {
         error: `Choose a new password of at least ${MIN_PASSWORD_LENGTH} characters.`,
       });
     }
-    passwords.change(newPassword);
-    removeOtherSessions.run(readToken(req));
-    res.sendStatus(204);
+    await access.changePassword(newPassword);
+    await access.endOtherSessions(readToken(req));
+    res.json({ ok: true });
   });
 
-  function requireHost(req, res, next) {
-    if (findSession.get(readToken(req), Date.now())) return next();
-    res.status(401).json({ error: 'Please sign in.' });
-  }
-
   return { routes, requireHost };
+}
+
+// Netlify reports the visitor's address in this header; it is absent when running locally.
+function clientAddress(req) {
+  return req.get('x-nf-client-connection-ip') ?? req.socket.remoteAddress ?? 'unknown';
 }
 
 function readToken(req) {
