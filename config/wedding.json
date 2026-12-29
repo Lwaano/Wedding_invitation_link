@@ -1,0 +1,36 @@
+{
+  "timeZone": "Africa/Lusaka",
+  "startsAt": "2027-03-20T11:00:00+02:00",
+  "endsAt": "2027-03-20T21:00:00+02:00",
+  "rsvpDeadline": "2027-02-20T23:59:59+02:00",
+  "defaultCountryCode": "260",
+  "bride": { "name": "Niza", "photo": "" },
+  "groom": { "name": "Chiko", "photo": "" },
+  "invitation": "Together with our families, we would be honoured by your company as we marry in Mazabuka.",
+  "ceremony": {
+    "time": "11:00",
+    "venue": "New Apostolic Church",
+    "address": "Nkabika, Mazabuka",
+    "coordinates": "-15.8491077,27.7517735"
+  },
+  "reception": {
+    "time": "14:00",
+    "venue": "Nakambala House",
+    "address": "Staff Area, Mazabuka",
+    "coordinates": "-15.8435437,27.7658812"
+  },
+  "programme": [
+    { "time": "10:30", "title": "Guests are seated" },
+    { "time": "11:00", "title": "Ceremony" },
+    { "time": "12:30", "title": "Photographs" },
+    { "time": "14:00", "title": "Lunch and speeches" },
+    { "time": "17:00", "title": "Dancing" }
+  ],
+  "notes": [
+    { "title": "Dress", "text": "Formal. Lounge suits and long dresses." },
+    { "title": "Children", "text": "We love your little ones, but this day is for adults only." },
+    { "title": "Gifts", "text": "Your presence is enough. If you wish to give, a monetary gift is welcome." }
+  ],
+  "gallery": [],
+  "contact": { "name": "Namwene", "phone": "+260 970 000 000" }
+}

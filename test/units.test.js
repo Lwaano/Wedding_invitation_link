@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { toCsv } from '../server/csv.js';
+import { createPages } from '../server/pages.js';
+import { normalizePhone } from '../server/rsvp-validation.js';
+
+test('phone numbers are stored in one international format', () => {
+  for (const input of ['0977 123 456', '977123456', '260977123456', '+260 977-123-456', '00260977123456', '+260 0977 123 456']) {
+    assert.equal(normalizePhone(input, '260'), '+260977123456', input);
+  }
+  assert.equal(normalizePhone('+44 7700 900123', '260'), '+447700900123');
+  for (const input of ['', 'hello', '12', undefined, {}]) {
+    assert.equal(normalizePhone(input, '260'), null);
+  }
+});
+
+test('CSV cells are quoted and cannot run as formulas', () => {
+  assert.equal(toCsv(['name'], [{ name: '=1+1' }, { name: 'A "B", C' }]), '"name"\r\n"\'=1+1"\r\n"A ""B"", C"');
+});
+
+test('photos appear once they are listed, and text is escaped', () => {
+  const wedding = JSON.parse(readFileSync(new URL('../config/wedding.json', import.meta.url), 'utf8'));
+  const html = createPages({
+    ...wedding,
+    bride: { name: 'Ann <3', photo: 'bride.jpg' },
+    gallery: [{ file: 'one.jpg', description: 'At the lake' }],
+  }).invitation('https://example.com');
+
+  assert.match(html, /src="\/photos\/bride\.jpg" alt="Ann &lt;3"/);
+  assert.match(html, /src="\/photos\/one\.jpg" alt="At the lake"/);
+  assert.doesNotMatch(html, /Ann <3/);
+});
+
+test('map links use coordinates when given and the venue name otherwise', () => {
+  const wedding = JSON.parse(readFileSync(new URL('../config/wedding.json', import.meta.url), 'utf8'));
+  const html = createPages({
+    ...wedding,
+    ceremony: { time: '11:00', venue: 'Chapel', address: 'Mazabuka', coordinates: '-15.8,27.7' },
+    reception: { time: '14:00', venue: 'Hall', address: 'Mazabuka' },
+  }).invitation('https://example.com');
+
+  assert.ok(html.includes('query=-15.8%2C27.7"'));
+  assert.ok(html.includes('query=Hall%2C%20Mazabuka"'));
+});

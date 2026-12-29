@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guest list | {{groomName}} &amp; {{brideName}}</title>
+  <meta name="theme-color" content="#14264b">
+  <link rel="icon" href="/images/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Figtree:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <script type="module" src="/js/dashboard.js"></script>
+</head>
+<body data-couple="{{groomName}} &amp; {{brideName}}" data-date="{{weddingDate}}" data-reply-by="{{replyBy}}">
+  <main class="login" id="login" hidden>
+    <form id="login-form">
+      <h1>{{groomName}} <i>&amp;</i> {{brideName}}</h1>
+      <p>Sign in to see your guest list.</p>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <p class="form-error" id="login-error" role="alert"></p>
+      <button class="button button--wide" type="submit">Sign in</button>
+      <a class="link login__back" href="/">Back to main page</a>
+    </form>
+  </main>
+
+  <div id="dashboard" hidden>
+    <header class="topbar">
+      <h1>{{groomName}} <i>&amp;</i> {{brideName}}</h1>
+      <nav>
+        <a class="topbar__back" href="/">Back to main page</a>
+        <button type="button" id="change-password">Change password</button>
+        <button type="button" id="sign-out">Sign out</button>
+      </nav>
+    </header>
+
+    <main class="page">
+      <section class="share" aria-labelledby="share-heading">
+        <div>
+          <h2 id="share-heading">Share your invitation</h2>
+          <p id="share-link"></p>
+        </div>
+        <div class="share__actions">
+          <button class="button button--light" type="button" id="copy-message">Copy message</button>
+          <a class="button button--light" id="share-whatsapp" target="_blank" rel="noopener">Send on WhatsApp</a>
+        </div>
+      </section>
+
+      <dl class="totals">
+        <div><dt>Approved</dt><dd data-total="approved">0</dd></div>
+        <div><dt>Pending</dt><dd data-total="pending">0</dd></div>
+        <div><dt>Declined by you</dt><dd data-total="declined">0</dd></div>
+        <div><dt>Can’t attend</dt><dd data-total="regrets">0</dd></div>
+      </dl>
+
+      <section aria-labelledby="guests-heading">
+        <div class="list-header">
+          <h2 id="guests-heading">Guest list</h2>
+          <label class="switch">
+            <input type="checkbox" role="switch" id="auto-approve">
+            Approve every reply automatically
+          </label>
+        </div>
+
+        <div class="filters">
+          <input id="search" type="search" placeholder="Search name, phone or reference" aria-label="Search guests">
+          <select id="status-filter" aria-label="Filter by status">
+            <option value="">All replies</option>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="declined">Declined by you</option>
+            <option value="regrets">Can’t attend</option>
+          </select>
+          <select id="side-filter" aria-label="Filter by side of the family">
+            <option value="">Both sides</option>
+            {{{sideOptions}}}
+          </select>
+          <a class="link" href="/api/guests.csv">Download as CSV</a>
+        </div>
+
+        <p class="form-error" id="dashboard-error" role="alert"></p>
+        <ul class="guests" id="guests"></ul>
+        <p class="empty" id="empty" hidden></p>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="dialog" id="password-dialog" aria-labelledby="password-heading">
+    <form>
+      <h2 id="password-heading">Change password</h2>
+      <div class="field">
+        <label for="current-password">Current password</label>
+        <input id="current-password" name="currentPassword" type="password" autocomplete="current-password" required>
+      </div>
+      <div class="field">
+        <label for="new-password">New password</label>
+        <input id="new-password" name="newPassword" type="password" autocomplete="new-password" minlength="8" required aria-describedby="new-password-hint">
+        <p class="field__hint" id="new-password-hint">At least 8 characters.</p>
+      </div>
+      <div class="field">
+        <label for="repeat-password">Repeat new password</label>
+        <input id="repeat-password" name="repeatPassword" type="password" autocomplete="new-password" required>
+      </div>
+      <p class="form-error" role="alert"></p>
+      <div class="dialog__actions">
+        <button class="button" type="submit">Save password</button>
+        <button class="button button--light" type="button" data-close>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="guest-template">
+    <li class="guest">
+      <div class="guest__who">
+        <strong data-field="name"></strong>
+        <span data-field="details"></span>
+      </div>
+      <span class="status" data-field="status"></span>
+      <div class="guest__actions">
+        <button type="button" data-action="approve">Approve</button>
+        <a data-action="notify" target="_blank" rel="noopener"></a>
+        <button type="button" data-action="decline">Decline</button>
+        <button type="button" data-action="remove">Delete</button>
+      </div>
+    </li>
+  </template>
+
+  <p class="toast" id="toast" role="status"></p>
+</body>
+</html>

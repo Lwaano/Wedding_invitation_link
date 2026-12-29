@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{groomName}} &amp; {{brideName}} | Wedding invitation</title>
+  <meta name="description" content="You are invited. {{weddingDate}}.">
+  <meta name="theme-color" content="#14264b">
+  <meta name="robots" content="noindex">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The wedding of {{groomName}} &amp; {{brideName}}">
+  <meta property="og:description" content="{{weddingDate}}. Open your invitation and reply by {{replyBy}}.">
+  <meta property="og:url" content="{{siteUrl}}/">
+  <meta property="og:image" content="{{siteUrl}}/images/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <link rel="icon" href="/images/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Figtree:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/invitation.css">
+  <noscript><style>.cover { display: none; }</style></noscript>
+  <script type="module" src="/js/invitation.js"></script>
+</head>
+<body>
+  <div class="cover" id="cover">
+    <div class="cover__flap"></div>
+    <button class="cover__seal" id="open-invitation" type="button" aria-label="Open the invitation">
+      {{groomInitial}}<i>&amp;</i>{{brideInitial}}
+    </button>
+    <p class="cover__hint">Tap the seal to open</p>
+  </div>
+
+  <main id="invitation">
+    <header class="hero">
+      <div class="hero__card">
+        <p class="hero__intro">{{invitation}}</p>
+        <h1 class="hero__names">
+          <span>{{groomName}}</span> <i>&amp;</i> <span>{{brideName}}</span>
+        </h1>
+        <p class="hero__date">{{weddingDate}}</p>
+        <div class="hero__actions">
+          <a class="button" href="#rsvp">Reply to the invitation</a>
+          <a class="link" href="/calendar.ics">Add to calendar</a>
+        </div>
+      </div>
+    </header>
+
+    <section class="countdown" id="countdown" data-starts-at="{{startsAt}}" aria-label="Time until the wedding">
+      <div><strong data-unit="days">0</strong><span>days</span></div>
+      <div><strong data-unit="hours">0</strong><span>hours</span></div>
+      <div><strong data-unit="minutes">0</strong><span>minutes</span></div>
+      <div><strong data-unit="seconds">0</strong><span>seconds</span></div>
+    </section>
+
+    <section class="section">
+      <h2 class="couple-heading">Who is marrying whom</h2>
+      <div class="couple">
+        <figure>{{{groomPortrait}}}<figcaption><b>{{groomName}}</b>The groom</figcaption></figure>
+        <figure>{{{bridePortrait}}}<figcaption><b>{{brideName}}</b>The bride</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="section section--navy">
+      <h2>Where to find us</h2>
+      <div class="venues">
+        <article>
+          <p>Ceremony at {{ceremonyTime}}</p>
+          <h3>{{ceremonyVenue}}</h3>
+          <p>{{ceremonyAddress}}</p>
+          <a class="link" href="{{ceremonyMap}}" target="_blank" rel="noopener">Open ceremony in Maps</a>
+        </article>
+        <article>
+          <p>Reception at {{receptionTime}}</p>
+          <h3>{{receptionVenue}}</h3>
+          <p>{{receptionAddress}}</p>
+          <a class="link" href="{{receptionMap}}" target="_blank" rel="noopener">Open reception in Maps</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section day">
+      <div>
+        <h2>The day</h2>
+        <ol class="programme">{{{programme}}}</ol>
+      </div>
+      <div>
+        <h2>Good to know</h2>
+        <dl class="notes">{{{notes}}}</dl>
+      </div>
+    </section>
+
+    {{{gallery}}}
+
+    <section class="section section--mist" id="rsvp">
+      <div class="rsvp" data-deadline="{{rsvpDeadline}}">
+        <h2>Will you come?</h2>
+        <p>Please reply by {{replyBy}}. One person per reply.</p>
+
+        <form id="rsvp-form" novalidate>
+          <div class="field-row">
+            <div class="field field--title">
+              <label for="title">Title</label>
+              <select id="title" name="title" autocomplete="honorific-prefix" aria-describedby="title-error">
+                <option value="">Choose</option>
+                {{{titleOptions}}}
+              </select>
+              <p class="field__error" id="title-error"></p>
+            </div>
+            <div class="field">
+              <label for="fullName">Full name</label>
+              <input id="fullName" name="fullName" autocomplete="name" maxlength="80" aria-describedby="fullName-error">
+              <p class="field__error" id="fullName-error"></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="phone">WhatsApp number</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" aria-describedby="phone-hint phone-error">
+            <p class="field__hint" id="phone-hint">Outside Zambia? Start with + and your country code.</p>
+            <p class="field__error" id="phone-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="side">Side of the family</label>
+            <select id="side" name="side" aria-describedby="side-error">
+              <option value="">Choose</option>
+              {{{sideOptions}}}
+            </select>
+            <p class="field__error" id="side-error"></p>
+          </div>
+
+          <fieldset class="field" aria-describedby="attending-error">
+            <legend>Will you be attending?</legend>
+            <div class="choices">
+              <label><input type="radio" name="attending" value="yes"><span>Yes, I’ll be there</span></label>
+              <label><input type="radio" name="attending" value="no"><span>No, I can’t make it</span></label>
+            </div>
+            <p class="field__error" id="attending-error"></p>
+          </fieldset>
+
+          <p class="form-error" id="form-error" role="alert"></p>
+          <button class="button button--wide" type="submit">Send reply</button>
+        </form>
+
+        <p class="rsvp__result" id="rsvp-result" tabindex="-1" hidden></p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p class="footer__names">{{groomName}} <i>&amp;</i> {{brideName}}</p>
+      <p>Questions? Call {{contactName}} on <a href="{{contactLink}}">{{contactPhone}}</a></p>
+      <a class="footer__admin" href="/dashboard">Admin dashboard</a>
+    </footer>
+  </main>
+</body>
+</html>
