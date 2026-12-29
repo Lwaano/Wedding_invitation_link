@@ -74,6 +74,8 @@
 }
 
 /* Arriving on scroll */
+/* Portraits wait beyond the edge before sliding in; without this, phones would widen the page. */
+#invitation { overflow-x: clip; }
 .can-reveal [data-reveal] { opacity: 0; transform: translateY(2rem); transition: opacity 0.8s, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .can-reveal [data-reveal='left'] { transform: translateX(-2rem); }
 .can-reveal [data-reveal='right'] { transform: translateX(2rem); }
