@@ -176,10 +176,10 @@
 .choices span { transition: background 0.2s, color 0.2s, transform 0.15s; }
 .choices label:active span, .button:active { transform: scale(0.98); }
 
-/* Shortcuts */
+/* Shortcuts, at the top because Netlify's free plan shows a badge at the bottom */
 .quick-bar {
   position: fixed;
-  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  top: calc(0.75rem + env(safe-area-inset-top));
   left: 50%;
   z-index: 5;
   display: flex;
@@ -188,7 +188,7 @@
   border-radius: 6px;
   background: var(--white);
   box-shadow: 0 0 0 1px var(--line), 0 8px 28px rgb(13 26 54 / 0.28);
-  transform: translate(-50%, calc(100% + 2.5rem));
+  transform: translate(-50%, calc(-100% - 2.5rem));
   transition: transform 0.4s ease-out;
 }
 .quick-bar--shown { transform: translate(-50%, 0); }
