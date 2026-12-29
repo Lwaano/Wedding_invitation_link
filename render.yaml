@@ -1,0 +1,21 @@
+# Lets Render set the site up from this repository, including the disk that keeps the replies.
+services:
+  - type: web
+    name: chiko-and-niza
+    runtime: node
+    region: frankfurt
+    plan: 0.5c-512mb
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /var/data
+      - key: DASHBOARD_PASSWORD
+        sync: false # Render asks for this once, so it never appears in the repository.
+    disk:
+      name: guest-data
+      mountPath: /var/data
+      sizeGB: 1

@@ -44,6 +44,10 @@ Forgotten it? Run `npm run reset-password`, then sign in with `DASHBOARD_PASSWOR
 
 Use a host that runs Node.js **and offers a persistent disk**. Without one, replies are lost on each restart.
 
+**Render:** `render.yaml` sets up everything below. Open https://render.com/deploy?repo=https://github.com/Lwaano/Wedding_invitation_link, sign in, choose a strong dashboard password and confirm. Later pushes to `main` go live automatically.
+
+**Any other host:**
+
 - Build command: `npm install`. Start command: `npm start`.
 - Set `NODE_ENV=production`, `DASHBOARD_PASSWORD`, and `DATA_DIR` (the disk's folder).
 - The site must be served over https, or signing in to the dashboard will not work in production mode.
