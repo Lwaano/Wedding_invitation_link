@@ -203,6 +203,8 @@
 .footer a, .hero__actions .link { padding-block: 0.4rem; white-space: nowrap; }
 .footer__admin { display: inline-block; margin-top: 2rem; padding: 0.6rem 1.2rem; border: 1px solid #8fa3cc; border-radius: 4px; font-size: 0.95rem; text-decoration: none; }
 .footer__admin:hover { background: var(--white); color: var(--navy); }
+/* The space below keeps the credit clear of the hosting badge. */
+.footer__credit { margin: 2.5rem 0 1.5rem; color: #c3d0ea; font-size: 0.9rem; }
 .footer__names { margin-bottom: 0.75rem; font-family: var(--display); font-size: 2.25rem; font-weight: 400; line-height: 1.2; }
 
 @media (min-width: 44rem) {
