@@ -44,7 +44,7 @@ test('map links use coordinates when given and the venue name otherwise', () => 
 
 test('the invitation is filled in and has absolute preview links', () => {
   const html = createPages(wedding).invitation('https://example.com');
-  assert.ok(html.includes(`<span>${wedding.bride.name}</span>`));
+  assert.ok(html.includes(`<b>${wedding.bride.name}</b>`));
   assert.ok(html.includes('og:image" content="https://example.com/images/share.png"'));
   assert.doesNotMatch(html, /\{\{/);
 });

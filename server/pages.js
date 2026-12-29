@@ -65,7 +65,7 @@ function portrait({ name, photo }) {
 function gallerySection(photos) {
   if (photos.length === 0) return '';
   const images = join(photos, ({ file, description }) =>
-    `<img src="/photos/${escapeHtml(file)}" alt="${escapeHtml(description)}" loading="lazy">`);
+    `<img src="/photos/${escapeHtml(file)}" alt="${escapeHtml(description)}" loading="lazy" data-reveal>`);
   return `<section class="section"><h2>The two of us</h2><div class="gallery">${images}</div></section>`;
 }
 

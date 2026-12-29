@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{{groomName}} &amp; {{brideName}} | Wedding invitation</title>
   <meta name="description" content="You are invited. {{weddingDate}}.">
   <meta name="theme-color" content="#14264b">
@@ -37,7 +37,7 @@
       <div class="hero__card">
         <p class="hero__intro">{{invitation}}</p>
         <h1 class="hero__names">
-          <span>{{groomName}}</span> <i>&amp;</i> <span>{{brideName}}</span>
+          <span><b>{{groomName}}</b></span> <i>&amp;</i> <span><b>{{brideName}}</b></span>
         </h1>
         <p class="hero__date">{{weddingDate}}</p>
         <div class="hero__actions">
@@ -47,7 +47,7 @@
       </div>
     </header>
 
-    <section class="countdown" id="countdown" data-starts-at="{{startsAt}}" aria-label="Time until the wedding">
+    <section class="countdown" id="countdown" data-starts-at="{{startsAt}}" aria-label="Time until the wedding" data-reveal>
       <div><strong data-unit="days">0</strong><span>days</span></div>
       <div><strong data-unit="hours">0</strong><span>hours</span></div>
       <div><strong data-unit="minutes">0</strong><span>minutes</span></div>
@@ -55,23 +55,23 @@
     </section>
 
     <section class="section">
-      <h2 class="couple-heading">Who is marrying whom</h2>
+      <h2 class="couple-heading" data-reveal>Who is marrying whom</h2>
       <div class="couple">
-        <figure>{{{groomPortrait}}}<figcaption><b>{{groomName}}</b>The groom</figcaption></figure>
-        <figure>{{{bridePortrait}}}<figcaption><b>{{brideName}}</b>The bride</figcaption></figure>
+        <figure data-reveal="left">{{{groomPortrait}}}<figcaption><b>{{groomName}}</b>The groom</figcaption></figure>
+        <figure data-reveal="right">{{{bridePortrait}}}<figcaption><b>{{brideName}}</b>The bride</figcaption></figure>
       </div>
     </section>
 
-    <section class="section section--navy">
-      <h2>Where to find us</h2>
+    <section class="section section--navy" id="venues">
+      <h2 data-reveal>Where to find us</h2>
       <div class="venues">
-        <article>
+        <article data-reveal>
           <p>Ceremony at {{ceremonyTime}}</p>
           <h3>{{ceremonyVenue}}</h3>
           <p>{{ceremonyAddress}}</p>
           <a class="link" href="{{ceremonyMap}}" target="_blank" rel="noopener">Open ceremony in Maps</a>
         </article>
-        <article>
+        <article data-reveal>
           <p>Reception at {{receptionTime}}</p>
           <h3>{{receptionVenue}}</h3>
           <p>{{receptionAddress}}</p>
@@ -80,21 +80,21 @@
       </div>
     </section>
 
-    <section class="section day">
+    <section class="section day" id="day">
       <div>
-        <h2>The day</h2>
+        <h2 data-reveal>The day</h2>
         <ol class="programme">{{{programme}}}</ol>
       </div>
       <div>
-        <h2>Good to know</h2>
-        <dl class="notes">{{{notes}}}</dl>
+        <h2 data-reveal>Good to know</h2>
+        <dl class="notes" data-reveal>{{{notes}}}</dl>
       </div>
     </section>
 
     {{{gallery}}}
 
     <section class="section section--mist" id="rsvp">
-      <div class="rsvp" data-deadline="{{rsvpDeadline}}">
+      <div class="rsvp" data-deadline="{{rsvpDeadline}}" data-reveal>
         <h2>Will you come?</h2>
         <p>Please reply by {{replyBy}}. One person per reply.</p>
 
@@ -137,6 +137,7 @@
               <label><input type="radio" name="attending" value="yes"><span>Yes, I’ll be there</span></label>
               <label><input type="radio" name="attending" value="no"><span>No, I can’t make it</span></label>
             </div>
+            <p class="field__note" id="attending-note" role="status"></p>
             <p class="field__error" id="attending-error"></p>
           </fieldset>
 
@@ -153,6 +154,12 @@
       <p>Questions? Call {{contactName}} on <a href="{{contactLink}}">{{contactPhone}}</a></p>
       <a class="footer__admin" href="/dashboard">Admin dashboard</a>
     </footer>
+
+    <nav class="quick-bar" id="quick-bar" aria-label="Shortcuts" inert>
+      <a href="#venues">Venues</a>
+      <a href="#day">The day</a>
+      <a class="quick-bar__reply" href="#rsvp">Reply</a>
+    </nav>
   </main>
 </body>
 </html>

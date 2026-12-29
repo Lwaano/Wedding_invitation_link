@@ -1,3 +1,5 @@
+import { isMotionWelcome } from './motion.js';
+
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
 const HOUR = 60 * MINUTE;
@@ -14,12 +16,22 @@ export function startCountdown(element) {
       return;
     }
     for (const [unit, value] of Object.entries(splitDuration(remaining))) {
-      element.querySelector(`[data-unit="${unit}"]`).textContent = value;
+      showNumber(element.querySelector(`[data-unit="${unit}"]`), String(value));
     }
   }
 
   const timer = setInterval(update, SECOND);
   update();
+}
+
+function showNumber(element, text) {
+  if (element.textContent === text) return;
+  element.textContent = text;
+  if (!isMotionWelcome()) return;
+  element.animate([
+    { transform: 'translateY(-35%)', opacity: 0 },
+    { transform: 'translateY(0)', opacity: 1 },
+  ], { duration: 280, easing: 'ease-out' });
 }
 
 function splitDuration(milliseconds) {
