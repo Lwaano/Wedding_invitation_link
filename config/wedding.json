@@ -1,6 +1,6 @@
 {
   "timeZone": "Africa/Lusaka",
-  "startsAt": "2027-03-20T11:00:00+02:00",
+  "startsAt": "2027-03-20T09:30:00+02:00",
   "endsAt": "2027-03-20T21:00:00+02:00",
   "rsvpDeadline": "2027-02-20T23:59:59+02:00",
   "defaultCountryCode": "260",
@@ -8,20 +8,20 @@
   "groom": { "name": "Chiko", "photo": "" },
   "invitation": "Some love stories are written in the stars. Ours is the story of two hearts finding their way home. With grateful hearts and the blessings of our families, we invite you to share in our joy as we begin our forever.",
   "ceremony": {
-    "time": "11:00",
+    "time": "09:30",
     "venue": "New Apostolic Church",
     "address": "Nkabika, Mazabuka",
     "mapUrl": "https://maps.app.goo.gl/mf4LtJyGRACUfqSu6"
   },
   "reception": {
     "time": "14:00",
-    "venue": "Nakambala House",
-    "address": "Staff Area, Mazabuka",
-    "mapUrl": "https://maps.app.goo.gl/KVc1zPdFxZ2JRg8K9"
+    "venue": "Zambia Sugar Community Hall",
+    "address": "Nkabika, Mazabuka",
+    "mapUrl": "https://maps.app.goo.gl/3B7vSKbTNBu9Qs5P8"
   },
   "programme": [
-    { "time": "10:30", "title": "Arrive and find your seat" },
-    { "time": "11:00", "title": "We say “I do”" },
+    { "time": "09:00", "title": "Arrive and find your seat" },
+    { "time": "09:30", "title": "Our marriage blessing" },
     { "time": "12:30", "title": "Smiles for the camera" },
     { "time": "14:00", "title": "Lunch, toasts and stories" },
     { "time": "17:00", "title": "Dance the evening away with us" }
