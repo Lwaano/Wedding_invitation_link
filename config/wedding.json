@@ -17,7 +17,7 @@
     "time": "14:00",
     "venue": "Nakambala House",
     "address": "Staff Area, Mazabuka",
-    "coordinates": "-15.8435437,27.7658812"
+    "mapUrl": "https://maps.app.goo.gl/KVc1zPdFxZ2JRg8K9"
   },
   "programme": [
     { "time": "10:30", "title": "Arrive and find your seat" },
