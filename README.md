@@ -22,7 +22,7 @@ Requires Node.js 24.2 or newer.
 Edit `config/wedding.json`, then restart. Names, dates, venues, programme, notes and contact all live there.
 
 - **Dates** include the UTC offset: `2027-09-04T11:00:00+02:00` is 11:00 in Lusaka.
-- **Map links** use a venue's `coordinates` (`"latitude,longitude"`). Remove them to search by name instead. To copy exact ones, right-click the spot in Google Maps.
+- **Map links**: paste the link from Share in Google Maps as `"mapUrl"`. Without one, `"coordinates"` (`"latitude,longitude"`) are used, or a search for the venue's name.
 - **Replies** close by themselves after `rsvpDeadline`.
 - **Portraits**: put files in `public/photos/` and set `"photo": "bride.jpg"`. Without one, an initial is shown.
 - **Gallery**: add entries such as `{ "file": "lake.jpg", "description": "The two of us at the lake" }`. The section is hidden while the list is empty.

@@ -78,8 +78,9 @@ function gallerySection(photos) {
   return `<section class="section"><h2 data-reveal>Our love, so far</h2><div class="gallery">${images}</div></section>`;
 }
 
-/** Coordinates give an exact pin; without them, Maps searches for the venue by name. */
-function mapLink({ venue, address, coordinates }) {
+/** Uses the venue's own Google Maps link, then its coordinates, then a search for its name. */
+function mapLink({ venue, address, coordinates, mapUrl }) {
+  if (mapUrl) return mapUrl;
   const query = coordinates || `${venue}, ${address}`;
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }

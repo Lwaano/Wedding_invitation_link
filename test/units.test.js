@@ -31,6 +31,11 @@ test('photos appear once they are listed, and text is escaped', () => {
   assert.doesNotMatch(html, /Ann <3/);
 });
 
+test('a venue’s own map link is used when given', () => {
+  const ceremony = { ...wedding.ceremony, mapUrl: 'https://maps.app.goo.gl/example' };
+  assert.ok(createPages({ ...wedding, ceremony }).invitation('https://example.com').includes('href="https://maps.app.goo.gl/example"'));
+});
+
 test('map links use coordinates when given and the venue name otherwise', () => {
   const html = createPages({
     ...wedding,
