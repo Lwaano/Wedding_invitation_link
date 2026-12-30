@@ -27,7 +27,7 @@ function createText({ bride, groom, ceremony, reception, contact, ...wedding }) 
     startsAt: wedding.startsAt,
     rsvpDeadline: wedding.rsvpDeadline,
     weddingDate: formatDate(wedding.startsAt, { dateStyle: 'full' }),
-    replyBy: formatDate(wedding.rsvpDeadline, { day: 'numeric', month: 'long' }),
+    replyBy: formatDate(wedding.rsvpDeadline, { dateStyle: 'long' }),
     ceremonyTime: ceremony.time,
     ceremonyVenue: ceremony.venue,
     ceremonyAddress: ceremony.address,
@@ -66,7 +66,7 @@ function gallerySection(photos) {
   if (photos.length === 0) return '';
   const images = join(photos, ({ file, description }) =>
     `<img src="/photos/${escapeHtml(file)}" alt="${escapeHtml(description)}" loading="lazy" data-reveal>`);
-  return `<section class="section"><h2>The two of us</h2><div class="gallery">${images}</div></section>`;
+  return `<section class="section"><h2 data-reveal>Our love, so far</h2><div class="gallery">${images}</div></section>`;
 }
 
 /** Coordinates give an exact pin; without them, Maps searches for the venue by name. */

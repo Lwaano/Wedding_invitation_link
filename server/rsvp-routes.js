@@ -17,7 +17,7 @@ export function createRsvpRoutes({ guests, wedding }) {
     const guest = await guests.add(reply);
     if (!guest) {
       return res.status(409).json({
-        error: `We already have your reply. To change it, please contact ${wedding.contact.name}.`,
+        error: `We already have your reply, thank you. If your plans have changed, please contact ${wedding.contact.name}.`,
       });
     }
     res.status(201).json({ status: guest.status });

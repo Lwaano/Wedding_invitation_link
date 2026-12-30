@@ -97,7 +97,7 @@
   background: var(--white);
   text-align: center;
 }
-.hero__intro { max-width: 34ch; font-size: 1.125rem; }
+.hero__intro { max-width: 40ch; font-size: 1.125rem; }
 .hero__names { font-size: clamp(3.75rem, 13vw, 8.5rem); line-height: 0.95; letter-spacing: -0.02em; }
 .hero__names span { display: block; }
 .hero__names i { font-size: 0.55em; line-height: 1.2; }
@@ -106,14 +106,16 @@
 
 /* Countdown */
 .countdown {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, auto);
   justify-content: center;
-  gap: clamp(1.25rem, 6vw, 4.5rem);
+  gap: 1.25rem clamp(1.25rem, 6vw, 4.5rem);
   padding: 2.5rem 1rem;
   background: var(--navy);
   color: var(--white);
   text-align: center;
 }
+.countdown p { grid-column: 1 / -1; font-family: var(--display); font-size: 1.3rem; }
 .countdown strong {
   display: block;
   font-family: var(--display); font-size: clamp(2rem, 7vw, 3.5rem); font-weight: 400; line-height: 1.1;
@@ -164,6 +166,9 @@
 /* Reply form */
 .rsvp { max-width: 34rem; margin: 0 auto; }
 .rsvp h2 { margin-bottom: 0.5rem; }
+.rsvp h2 + p { margin-top: 1rem; }
+.rsvp__signature { margin-top: 1rem; font-family: var(--display); font-size: 1.35rem; line-height: 1.35; }
+.rsvp__note { margin-bottom: 1.5rem; color: var(--muted); }
 .rsvp form { margin-top: 2rem; }
 .rsvp__result { margin-top: 2rem; padding: 2rem; background: var(--navy); color: var(--white); font-family: var(--display); font-size: 1.35rem; font-weight: 400; line-height: 1.45; }
 .field-row { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; }

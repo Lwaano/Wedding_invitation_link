@@ -6,7 +6,7 @@
   "defaultCountryCode": "260",
   "bride": { "name": "Niza", "photo": "" },
   "groom": { "name": "Chiko", "photo": "" },
-  "invitation": "Together with our families, we would be honoured by your company as we marry in Mazabuka.",
+  "invitation": "Some love stories are written in the stars. Ours is the story of two hearts finding their way home. With grateful hearts and the blessings of our families, we invite you to share in our joy as we begin our forever.",
   "ceremony": {
     "time": "11:00",
     "venue": "New Apostolic Church",
@@ -20,16 +20,16 @@
     "coordinates": "-15.8435437,27.7658812"
   },
   "programme": [
-    { "time": "10:30", "title": "Guests are seated" },
-    { "time": "11:00", "title": "Ceremony" },
-    { "time": "12:30", "title": "Photographs" },
-    { "time": "14:00", "title": "Lunch and speeches" },
-    { "time": "17:00", "title": "Dancing" }
+    { "time": "10:30", "title": "Arrive and find your seat" },
+    { "time": "11:00", "title": "We say “I do”" },
+    { "time": "12:30", "title": "Smiles for the camera" },
+    { "time": "14:00", "title": "Lunch, toasts and stories" },
+    { "time": "17:00", "title": "Dance the evening away with us" }
   ],
   "notes": [
-    { "title": "Dress", "text": "Formal. Lounge suits and long dresses." },
-    { "title": "Children", "text": "We love your little ones, but this day is for adults only." },
-    { "title": "Gifts", "text": "Your presence is enough. If you wish to give, a monetary gift is welcome." }
+    { "title": "Dress to celebrate", "text": "Come dressed for a day of joy, in your finest formal attire: gentlemen in lounge suits, ladies in elegant long dresses." },
+    { "title": "A little note about little ones", "text": "As much as we adore your little ones, we kindly ask that this celebration be reserved for adults. Thank you for understanding, and for helping us make the day special." },
+    { "title": "Your presence is our present", "text": "The greatest gift is having you share in our joy. Should you wish to bless us with something more, a monetary contribution would be warmly appreciated." }
   ],
   "gallery": [],
   "contact": { "name": "Lwaano", "phone": "+260 979 380 557" }

@@ -21,8 +21,8 @@ export function validateRsvp(body, defaultCountryCode) {
   if (reply.fullName.length < 2) errors.fullName = 'Enter your full name.';
   if (reply.fullName.length > MAX_NAME_LENGTH) errors.fullName = 'Enter a shorter name.';
   if (!reply.phone) errors.phone = 'Enter a valid phone number, for example 0977 123 456.';
-  if (!SIDES.includes(reply.side)) errors.side = 'Choose a side of the family.';
-  if (!['yes', 'no'].includes(input.attending)) errors.attending = 'Let us know if you will attend.';
+  if (!SIDES.includes(reply.side)) errors.side = 'Choose the bride’s side or the groom’s side.';
+  if (!['yes', 'no'].includes(input.attending)) errors.attending = 'Please let us know if you’ll be there.';
 
   return { reply, errors, isValid: Object.keys(errors).length === 0 };
 }

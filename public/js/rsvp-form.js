@@ -4,20 +4,20 @@ import { scatterPetalsFrom } from './petals.js';
 const FIELDS = ['title', 'fullName', 'phone', 'side', 'attending'];
 
 const RESULT_MESSAGES = {
-  pending: 'Your reply has been received. We will message you once your place is confirmed.',
-  approved: 'Your place is confirmed. We will send your reference number on WhatsApp.',
-  regrets: 'We will miss you on the day.',
+  pending: 'Your reply has reached us, and our hearts are full. We’ll send you a message once your place is confirmed.',
+  approved: 'Your place is saved, and our hearts are full. We’ll send your reference number on WhatsApp.',
+  regrets: 'We’ll miss you dearly, and you’ll be in our hearts that day.',
 };
 
 const ATTENDING_NOTES = {
-  yes: 'Wonderful. We can’t wait to celebrate with you.',
-  no: 'We’re sorry to hear that. Thank you for telling us.',
+  yes: 'You’ve made our hearts so happy. We can’t wait to celebrate with you.',
+  no: 'We’ll miss you dearly. Thank you for letting us know.',
 };
 
 export function setUpRsvpForm(form) {
   const deadline = new Date(form.closest('[data-deadline]').dataset.deadline);
   if (new Date() > deadline) {
-    showResult(form, 'Replies have closed. Please contact us if you still need to reach us.');
+    showResult(form, 'Our guest list is now complete. If you still need to reach us, please call the number below.');
     return;
   }
 
