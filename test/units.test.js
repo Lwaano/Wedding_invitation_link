@@ -48,3 +48,11 @@ test('the invitation is filled in and has absolute preview links', () => {
   assert.ok(html.includes('og:image" content="https://example.com/images/share.png"'));
   assert.doesNotMatch(html, /\{\{/);
 });
+
+test('dates are written the way people say them', () => {
+  const datesOf = (day) => createPages({ ...wedding, startsAt: `2027-03-${day}T11:00:00+02:00` }).dashboard();
+  assert.ok(datesOf('20').includes('Saturday, 20th March 2027') || datesOf('20').includes('Saturday 20th March 2027'));
+  for (const [day, written] of [['01', '1st'], ['02', '2nd'], ['03', '3rd'], ['12', '12th'], ['21', '21st']]) {
+    assert.ok(datesOf(day).includes(` ${written} March 2027`), written);
+  }
+});

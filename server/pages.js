@@ -15,8 +15,11 @@ export function createPages(wedding) {
 }
 
 function createText({ bride, groom, ceremony, reception, contact, ...wedding }) {
-  const formatDate = (date, options) =>
-    new Intl.DateTimeFormat('en-GB', { timeZone: wedding.timeZone, ...options }).format(new Date(date));
+  const formatDate = (date, dateStyle) =>
+    new Intl.DateTimeFormat('en-GB', { timeZone: wedding.timeZone, dateStyle })
+      .formatToParts(new Date(date))
+      .map(({ type, value }) => (type === 'day' ? toOrdinal(Number(value)) : value))
+      .join('');
 
   return {
     brideName: bride.name,
@@ -26,8 +29,8 @@ function createText({ bride, groom, ceremony, reception, contact, ...wedding }) 
     invitation: wedding.invitation,
     startsAt: wedding.startsAt,
     rsvpDeadline: wedding.rsvpDeadline,
-    weddingDate: formatDate(wedding.startsAt, { dateStyle: 'full' }),
-    replyBy: formatDate(wedding.rsvpDeadline, { dateStyle: 'long' }),
+    weddingDate: formatDate(wedding.startsAt, 'full'),
+    replyBy: formatDate(wedding.rsvpDeadline, 'long'),
     ceremonyTime: ceremony.time,
     ceremonyVenue: ceremony.venue,
     ceremonyAddress: ceremony.address,
@@ -40,6 +43,12 @@ function createText({ bride, groom, ceremony, reception, contact, ...wedding }) 
     contactPhone: contact.phone,
     contactLink: `tel:${contact.phone.replace(/\s/g, '')}`,
   };
+}
+
+/** 1 becomes 1st, 2 becomes 2nd, 20 becomes 20th. */
+function toOrdinal(number) {
+  const endings = { one: 'st', two: 'nd', few: 'rd', other: 'th' };
+  return number + endings[new Intl.PluralRules('en-GB', { type: 'ordinal' }).select(number)];
 }
 
 function createMarkup({ bride, groom, programme, notes, gallery }) {
